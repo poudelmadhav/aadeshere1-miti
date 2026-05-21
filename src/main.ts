@@ -1,7 +1,7 @@
 // Main application entry point
 
-import { initializeState, getState, navigateToNextMonth, navigateToPreviousMonth, navigateToToday } from './state/calendar-state';
-import { generateCalendarGrid, renderCalendarGrid, setNotesModal, refreshCalendar } from './components/CalendarGrid';
+import { initializeState, getState, navigateToNextMonth, navigateToPreviousMonth, navigateToToday, navigateToDate } from './state/calendar-state';
+import { generateCalendarGrid, renderCalendarGrid, setNotesModal, setNavigateToMonth, refreshCalendar } from './components/CalendarGrid';
 import { renderWeekdayHeaders } from './components/WeekdayHeaders';
 import { renderMonthHeader } from './components/MonthHeader';
 import { NotesModal } from './notes/notes-modal';
@@ -63,6 +63,12 @@ function init(): void {
   // Initialize notes modal
   const notesModal = new NotesModal();
   setNotesModal(notesModal);
+
+  // Navigate to another month when an other-month date cell is clicked
+  setNavigateToMonth((year, month, day) => {
+    navigateToDate(year, month, day);
+    render();
+  });
 
   // T040: Initialize notes sidebar
   sidebarInstance = new NotesSidebar();

@@ -76,15 +76,28 @@ export async function initAuth(): Promise<void> {
 
     onAuthStateChanged(auth, async (user) => {
       if (user) {
-        // T015: Run first-login migration if this uid hasn't synced before,
-        // then start real-time Firestore listeners.
         const authUser = mapUser(user);
-        const syncKey = `miti:sync-initialized:${user.uid}`;
+        // Versioned migration: bump SYNC_VERSION when new data types are added.
+        // v1 = notes + challenges + completions (old boolean flag era)
+        // v2 = + streak stats
+        const SYNC_VERSION = 2;
+        const versionKey = `miti:sync-version:${user.uid}`;
+        const legacyKey = `miti:sync-initialized:${user.uid}`;
+        const storedVersion = parseInt(localStorage.getItem(versionKey) ?? '0', 10);
+        const isLegacyV1 = storedVersion === 0 && !!localStorage.getItem(legacyKey);
         try {
-          if (!localStorage.getItem(syncKey)) {
-            const { runFirstLoginMigration } = await import('../sync/sync-merge');
-            await runFirstLoginMigration(user.uid);
-            localStorage.setItem(syncKey, 'true');
+          if (storedVersion < SYNC_VERSION) {
+            if (isLegacyV1) {
+              // Already migrated notes/challenges/completions — only need streak stats
+              const { migrateStreakStats } = await import('../sync/sync-merge');
+              await migrateStreakStats(user.uid);
+            } else {
+              // Brand new user — full migration of all local data
+              const { runFirstLoginMigration } = await import('../sync/sync-merge');
+              await runFirstLoginMigration(user.uid);
+            }
+            localStorage.setItem(versionKey, String(SYNC_VERSION));
+            localStorage.removeItem(legacyKey);
           }
           const { initSync } = await import('../sync/sync-service');
           await initSync(user.uid);

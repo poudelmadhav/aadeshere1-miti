@@ -5,6 +5,7 @@ import { getEnabledChallenges, getCompletionsForDate } from './challenges-storag
 import { convertGregorianToNepali, convertNepaliToGregorian } from '../calendar/conversions';
 import type { StreakStats, Milestone } from './challenges-types';
 import { STREAK_STATS_KEY, MILESTONES } from './challenges-types';
+import { pushStreakStats } from '../sync/sync-service';
 
 // ── Streak stats persistence ──
 
@@ -16,6 +17,7 @@ export function getStreakStats(): StreakStats {
 
 export function saveStreakStats(stats: StreakStats): void {
   setItem(STREAK_STATS_KEY, stats);
+  pushStreakStats({ ...stats, updatedAt: Date.now() }).catch(() => { /* non-fatal */ });
 }
 
 // ── Streak calculation ──
@@ -57,8 +59,8 @@ export function calculateCurrentStreak(): number {
     checkDate = getPreviousNepaliDate(todayStr);
   }
 
-  // Walk backward through consecutive complete days (max 30)
-  for (let i = 0; i < 30; i++) {
+  // Walk backward through consecutive complete days
+  for (let i = 0; i < 3650; i++) {
     if (isAllCompleteForDate(checkDate)) {
       streak++;
       checkDate = getPreviousNepaliDate(checkDate);

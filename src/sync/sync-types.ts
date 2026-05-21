@@ -21,6 +21,14 @@ export interface FirestoreCompletionsDoc {
   updatedAt: number;
 }
 
+// users/{uid}/streak-stats  (single document)
+export interface FirestoreStreakStatsDoc {
+  bestStreak: number;
+  earnedBadges: string[];
+  seenCelebrations: string[];
+  updatedAt: number;
+}
+
 // Tracks sync state per document (for debugging / future use)
 export interface SyncRecord {
   key: string;           // localStorage key (e.g., "miti:notes:2082-01-15")

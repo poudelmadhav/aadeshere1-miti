@@ -14,11 +14,15 @@ import { addChallengeIndicators, refreshChallengeIndicators } from '../challenge
 // Global reference to notes modal (set from main.ts)
 let notesModalInstance: NotesModal | null = null;
 
-/**
- * Set the notes modal instance for calendar integration
- */
+// Callback to navigate to another month when an other-month date is clicked
+let navigateToMonthCallback: ((year: number, month: number, day: number) => void) | null = null;
+
 export function setNotesModal(modal: NotesModal): void {
   notesModalInstance = modal;
+}
+
+export function setNavigateToMonth(callback: (year: number, month: number, day: number) => void): void {
+  navigateToMonthCallback = callback;
 }
 
 /**
@@ -180,8 +184,11 @@ export function renderCalendarGrid(calendarMonth: CalendarMonth): void {
     // Add challenge indicators
     addChallengeIndicators(cellElement, nepaliDateString, cell.isToday, cell.isCurrentMonth);
 
-    // T029: Add click handler to open notes modal
+    // T029: Add click handler — navigate to month first if date belongs to another month
     cellElement.addEventListener('click', () => {
+      if (!cell.isCurrentMonth && navigateToMonthCallback) {
+        navigateToMonthCallback(cell.nepaliDate.year, cell.nepaliDate.month, cell.nepaliDate.day);
+      }
       if (notesModalInstance) {
         notesModalInstance.openForDate(nepaliDateString);
       }

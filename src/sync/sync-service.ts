@@ -5,7 +5,7 @@
 // Firebase SDK is NEVER imported at module top-level.
 
 import type { Firestore } from 'firebase/firestore';
-import type { FirestoreNotesDoc, FirestoreChallengesDoc, FirestoreCompletionsDoc } from './sync-types';
+import type { FirestoreNotesDoc, FirestoreChallengesDoc, FirestoreCompletionsDoc, FirestoreStreakStatsDoc } from './sync-types';
 import type { SyncIndicatorState, SyncStatus } from '../auth/auth-types';
 import type { Note } from '../notes/notes-types';
 import type { Challenge, ChallengeCompletions } from '../challenges/challenges-types';
@@ -101,7 +101,7 @@ export async function pushChallenges(challenges: Challenge[]): Promise<void> {
   try {
     const db = await getDb();
     const { doc, setDoc } = await import('firebase/firestore');
-    await setDoc(doc(db, 'users', _currentUid, 'challenges'), { challenges, updatedAt });
+    await setDoc(doc(db, 'users', _currentUid, 'challenges', 'default'), { challenges, updatedAt });
     setLastPushed(localKey);
     setSyncStatus('synced');
   } catch (err) {
@@ -118,6 +118,21 @@ export async function pushCompletions(nepaliDate: string, completions: Challenge
     const db = await getDb();
     const { doc, setDoc } = await import('firebase/firestore');
     await setDoc(doc(db, 'users', _currentUid, 'challenge-completions', nepaliDate), { completions, updatedAt });
+    setLastPushed(localKey);
+    setSyncStatus('synced');
+  } catch (err) {
+    setSyncStatus('error', String(err));
+  }
+}
+
+export async function pushStreakStats(stats: FirestoreStreakStatsDoc): Promise<void> {
+  if (!_currentUid) return;
+  const localKey = 'miti:streak-stats';
+  setSyncStatus('syncing');
+  try {
+    const db = await getDb();
+    const { doc, setDoc } = await import('firebase/firestore');
+    await setDoc(doc(db, 'users', _currentUid, 'streak-stats', 'default'), stats);
     setLastPushed(localKey);
     setSyncStatus('synced');
   } catch (err) {
@@ -151,6 +166,26 @@ export function applyRemoteChallenges(remoteDoc: FirestoreChallengesDoc): void {
   window.dispatchEvent(new StorageEvent('storage', {
     key: localKey,
     newValue: JSON.stringify(remoteDoc.challenges),
+    storageArea: localStorage,
+  }));
+}
+
+export function applyRemoteStreakStats(remoteDoc: FirestoreStreakStatsDoc): void {
+  const localKey = 'miti:streak-stats';
+  const lastPushed = getLastPushed(localKey);
+  if (remoteDoc.updatedAt <= lastPushed) return;
+  const { updatedAt, ...stats } = remoteDoc;
+  // Merge: take the higher bestStreak, union of badges and seenCelebrations
+  const existing = getItem<{ bestStreak: number; earnedBadges: string[]; seenCelebrations: string[] }>(localKey);
+  const merged = {
+    bestStreak: Math.max(stats.bestStreak, existing?.bestStreak ?? 0),
+    earnedBadges: Array.from(new Set([...(existing?.earnedBadges ?? []), ...stats.earnedBadges])),
+    seenCelebrations: Array.from(new Set([...(existing?.seenCelebrations ?? []), ...stats.seenCelebrations])),
+  };
+  setItem(localKey, merged);
+  window.dispatchEvent(new StorageEvent('storage', {
+    key: localKey,
+    newValue: JSON.stringify(merged),
     storageArea: localStorage,
   }));
 }
@@ -197,7 +232,7 @@ export async function initSync(uid: string): Promise<void> {
 
     // Listen to challenges document
     const challengesUnsub = onSnapshot(
-      doc(db, 'users', uid, 'challenges'),
+      doc(db, 'users', uid, 'challenges', 'default'),
       snap => {
         if (snap.exists()) applyRemoteChallenges(snap.data() as FirestoreChallengesDoc);
       },
@@ -218,6 +253,16 @@ export async function initSync(uid: string): Promise<void> {
       err => { console.error('Completions sync error:', err); }
     );
     _unsubscribers.push(completionsUnsub);
+
+    // Listen to streak-stats document
+    const streakStatsUnsub = onSnapshot(
+      doc(db, 'users', uid, 'streak-stats', 'default'),
+      snap => {
+        if (snap.exists()) applyRemoteStreakStats(snap.data() as FirestoreStreakStatsDoc);
+      },
+      err => { console.error('Streak stats sync error:', err); }
+    );
+    _unsubscribers.push(streakStatsUnsub);
 
     setSyncStatus('synced');
   } catch (err) {
@@ -262,6 +307,13 @@ async function flushPendingSync(): Promise<void> {
         const challenges = getItem<Challenge[]>(key, []) ?? [];
         if (challenges.length > 0) {
           await pushChallenges(challenges).catch(() => { /* non-fatal */ });
+        }
+      }
+    } else if (key === 'miti:streak-stats') {
+      if (getLastPushed(key) === 0) {
+        const stats = getItem<{ bestStreak: number; earnedBadges: string[]; seenCelebrations: string[] }>(key);
+        if (stats) {
+          await pushStreakStats({ ...stats, updatedAt: Date.now() }).catch(() => { /* non-fatal */ });
         }
       }
     } else if (key.startsWith('miti:challenge-completions:')) {
