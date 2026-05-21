@@ -454,9 +454,10 @@
   opacity: 0.65;
 }
 
-.note-item--completed .note-content {
+.note-item--completed .note-content,
+.note-content--completed {
   text-decoration: line-through;
-  color: #666;
+  color: #999;
 }
 
 /* Completion toggle button */

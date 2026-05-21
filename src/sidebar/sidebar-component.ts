@@ -77,7 +77,7 @@ export class NotesSidebar {
         });
 
         html += `<div class="sidebar-note-item" data-date="${date}" data-note-id="${note.id}">`;
-        html += `<div class="sidebar-note-text">${this.escapeHtml(previewText)}</div>`;
+        html += `<div class="sidebar-note-text${note.completed ? ' sidebar-note-text--completed' : ''}">${this.escapeHtml(previewText)}</div>`;
         html += `<div class="sidebar-note-meta">${timestamp}</div>`;
         html += `</div>`;
       });

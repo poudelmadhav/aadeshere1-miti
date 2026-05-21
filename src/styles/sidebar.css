@@ -107,6 +107,11 @@
   overflow-wrap: break-word;
 }
 
+.sidebar-note-text--completed {
+  text-decoration: line-through;
+  color: #9ca3af;
+}
+
 .sidebar-note-meta {
   font-size: 0.75rem;
   color: #9ca3af;

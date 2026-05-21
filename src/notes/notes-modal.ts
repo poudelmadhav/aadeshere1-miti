@@ -152,7 +152,7 @@ export class NotesModal extends Modal {
 
     listContainer.innerHTML = sortedNotes.map(note => `
       <div class="note-item${note.completed ? ' note-item--completed' : ''}" data-note-id="${note.id}">
-        <div class="note-content">${this.escapeHtml(note.text)}</div>
+        <div class="note-content${note.completed ? ' note-content--completed' : ''}">${this.escapeHtml(note.text)}</div>
         <div class="note-meta">
           <span class="note-time">${this.formatTimestamp(note.timestamp)}</span>
           <div class="note-actions">
