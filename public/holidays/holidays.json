@@ -139,12 +139,12 @@
     },
     {
       "name": "गणतन्त्र दिवस (Republic Day)",
-      "date": "2083-02-29",
+      "date": "2083-02-15",
       "description": "Establishment of Federal Democratic Republic of Nepal"
     },
     {
       "name": "नाग पञ्चमी (Nag Panchami)",
-      "date": "2083-04-15",
+      "date": "2083-05-01",
       "description": "Serpent worship festival"
     },
     {
@@ -153,14 +153,14 @@
       "description": "Sacred thread festival"
     },
     {
-      "name": "हरितालिका तीज (Haritalika Teej)",
-      "date": "2083-05-29",
-      "description": "Women's festival and fasting day"
-    },
-    {
       "name": "श्री कृष्ण जन्माष्टमी (Krishna Janmashtami)",
       "date": "2083-05-19",
       "description": "Birth anniversary of Lord Krishna"
+    },
+    {
+      "name": "हरितालिका तीज (Haritalika Teej)",
+      "date": "2083-05-29",
+      "description": "Women's festival and fasting day"
     },
     {
       "name": "संविधान दिवस (Constitution Day)",
@@ -170,12 +170,12 @@
     {
       "name": "घटस्थापना (Dashain Ghatasthapana)",
       "date": "2083-06-25",
-      "description": "First day of Dashain"
+      "description": "First day of Dashain - Beginning of the festival"
     },
     {
-      "name": "दशैं (Dashain)",
-      "date": "2083-06-27",
-      "description": "Dashain festival begins"
+      "name": "दशैं फूलपाती (Dashain Phulpati)",
+      "date": "2083-06-31",
+      "description": "Dashain Phulpati - 7th day of Dashain"
     },
     {
       "name": "दशैं महाअष्टमी (Dashain Maha Ashtami)",
@@ -198,14 +198,14 @@
       "description": "Tihar Day 1 - Crow Festival"
     },
     {
-      "name": "कुकुर तिहार (Kukur Tihar)",
+      "name": "कुकुर तिहार (Kukur Tihar)/लक्ष्मी पूजा (Laxmi Puja)",
       "date": "2083-07-22",
-      "description": "Tihar Day 2 - Dog Festival"
+      "description": "Tihar Day 2 - Dog Festival/Tihar Day 3 - Goddess of Wealth worship"
     },
     {
-      "name": "लक्ष्मी पूजा (Laxmi Puja)",
+      "name": "गाई पूजा (Cow Puja)",
       "date": "2083-07-23",
-      "description": "Tihar Day 3 - Goddess of Wealth worship"
+      "description": "Tihar Day 3 - Cow Puja"
     },
     {
       "name": "हली तिहार / गोवर्धन पूजा (Hali Tihar / Govardhan Puja)",
@@ -219,7 +219,7 @@
     },
     {
       "name": "छठ पर्व (Chhath Parva)",
-      "date": "2083-08-07",
+      "date": "2083-07-29",
       "description": "Sun God worship festival"
     },
     {
